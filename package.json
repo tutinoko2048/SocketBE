@@ -21,12 +21,12 @@
   "dependencies": {
     "@minecraft/server": "2.5.0",
     "@serenityjs/emitter": "^0.5.2",
-    "ws": "^8.19.0"
+    "ws": "^8.23.1"
   },
   "devDependencies": {
-    "@types/ws": "^8.18.1",
-    "typescript": "^5.9.3",
-    "vite-plus": "^0.3.0"
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.0.2",
+    "vite-plus": "catalog:"
   },
   "repository": {
     "type": "git",
@@ -50,11 +50,11 @@
     "access": "public",
     "provenance": true
   },
-  "packageManager": "pnpm@11.24.0",
+  "packageManager": "pnpm@12.25.1",
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "11.24.0",
+      "version": "12.25.1",
       "onFail": "error"
     }
   }
