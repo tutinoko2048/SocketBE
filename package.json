@@ -56,6 +56,11 @@
       "name": "pnpm",
       "version": "12.25.1",
       "onFail": "error"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "26",
+      "onFail": "download"
     }
   }
 }
