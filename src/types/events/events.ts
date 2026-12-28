@@ -33,6 +33,7 @@ import type {
   ItemDroppedSignal,
   EntitySpawnedSignal,
   ConnectionOpenSignal,
+  ConnectionCloseSignal,
 } from '../../events';
 
 export interface ServerEvents {
@@ -69,4 +70,5 @@ export interface ServerEvents {
   [ServerEvent.ItemDropped]: [ItemDroppedSignal];
   [ServerEvent.EntitySpawned]: [EntitySpawnedSignal];
   [ServerEvent.ConnectionOpen]: [ConnectionOpenSignal];
+  [ServerEvent.ConnectionClose]: [ConnectionCloseSignal];
 }

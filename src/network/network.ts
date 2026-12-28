@@ -89,14 +89,18 @@ export class Network extends ExtendedEmitter<NetworkEvents> {
     this.connections.add(connection);
 
     ws.on('message', this.onConnectionMessage.bind(this, connection));
-    ws.on('close', this.onConnectionClose.bind(this, connection));
     // Without an 'error' listener a protocol error from the peer crashes the process.
     // Minecraft does send one: when it rejects the handshake response it closes with a byte-swapped status code.
-    // The 'close' event that follows does the cleanup, so there is nothing else to do here.
+    // 'close' always follows 'error', so the error is only kept here and reported from there.
+    let closeError: Error | undefined;
     ws.on('error', (error) => {
-      if (this.server.options.debug) {
-        console.error('[Network] WebSocket error from', connection.identifier, '-', error.message);
-      }
+      closeError ??= error;
+    });
+    // Only a connection that was reported as open is reported as closed.
+    let opened = false;
+    ws.on('close', (code) => {
+      this.onConnectionClose(connection, code);
+      if (opened) new events.ConnectionCloseSignal(connection, code, closeError).emit();
     });
 
     const world = new World(this.server, connection);
@@ -106,16 +110,14 @@ export class Network extends ExtendedEmitter<NetworkEvents> {
       ws.close();
       return;
     }
+    opened = true;
 
     if (!this.server.options.disableEncryption) {
       try {
         await world.enableEncryption(this.server.options.encryptionMode);
       } catch (error) {
         // The peer left (or never answered) during the key exchange.
-        if (this.server.options.debug) {
-          console.error('[Network] Failed to enable encryption for', connection.identifier, '-', (error as Error).message);
-        }
-        this.connections.delete(connection);
+        closeError ??= error as Error;
         ws.close();
         return;
       }
