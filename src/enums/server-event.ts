@@ -33,4 +33,5 @@ export enum ServerEvent {
   ItemDropped,
   EntitySpawned,
   ConnectionOpen,
+  ConnectionClose,
 }

@@ -31,6 +31,19 @@ bun add socket-be
 
 **例如：** `/wsserver localhost:8000`
 
+### 已知问题：无法通过 Cloudflare Tunnel 连接
+通过 Cloudflare Tunnel 或其他 Cloudflare HTTP 代理公开的服务器，Minecraft 无法连接。
+
+Minecraft 要求 WebSocket 握手响应中包含 `Connection: Upgrade`，并且区分大小写进行比较。Cloudflare 会将其改写为 `Connection: upgrade`，因此握手必定失败。Cloudflare 的设置（Transform Rules、Workers）也无法修改该标头。此外，Minecraft 不支持 `wss://`。
+
+如需对外公开服务器，请使用直接转发 TCP 的方式：
+
+- 端口转发
+- TCP 隧道（例如 `ngrok tcp 8000`）
+- VPN（例如 Tailscale）
+
+已在 Windows 版 Minecraft 1.26.71、iOS 版 Minecraft 和 cloudflared 2026.11.2 上验证。
+
 ## 示例
 ```js
 import { Server, ServerEvent } from 'socket-be';

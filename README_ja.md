@@ -33,6 +33,19 @@ bun add socket-be
 
 繋がらない時はファイアウォールの設定も確認してみてください。
 
+### 既知の問題: Cloudflare Tunnel 経由では接続できません
+Cloudflare Tunnel など、Cloudflare の HTTP プロキシを通して公開したサーバーには、Minecraft から接続できません（`サーバーに接続できませんでした` と表示されます）。
+
+Minecraft は WebSocket の接続応答に `Connection: Upgrade` を要求し、大文字小文字まで一致しないと切断します。Cloudflare はこのヘッダーを `Connection: upgrade` に書き換えて返すため、必ず失敗します。Cloudflare 側の設定（Transform Rules、Workers）でも変更できません。また、Minecraft は `wss://` に対応していません。
+
+サーバーを外部に公開する場合は、TCP をそのまま転送する方法を使ってください。
+
+- ポート開放
+- TCP トンネル（例: `ngrok tcp 8000`）
+- VPN（Tailscale など）
+
+Minecraft 1.26.71（Windows）および iOS 版と、cloudflared 2026.11.2 で確認しています。
+
 ## 使用例
 ```js
 import { Server, ServerEvent } from 'socket-be';
