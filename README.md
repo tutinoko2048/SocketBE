@@ -31,6 +31,19 @@ You can use either the `/wsserver` or `/connect` command to connect to the WebSo
 
 **Example:** `/wsserver localhost:8000`
 
+### Known issue: connecting through Cloudflare Tunnel does not work
+Minecraft cannot connect to a server published through Cloudflare Tunnel or any other Cloudflare HTTP proxy.
+
+Minecraft requires the WebSocket handshake response to contain `Connection: Upgrade` and compares the value case-sensitively. Cloudflare rewrites it to `Connection: upgrade`, so the handshake always fails. Cloudflare settings (Transform Rules, Workers) cannot change this header. Minecraft also does not support `wss://`.
+
+To expose your server, use something that forwards raw TCP:
+
+- Port forwarding
+- A TCP tunnel (e.g. `ngrok tcp 8000`)
+- A VPN (e.g. Tailscale)
+
+Verified with Minecraft 1.26.71 on Windows, Minecraft on iOS, and cloudflared 2026.11.2.
+
 ## Usage
 ```js
 import { Server, ServerEvent } from 'socket-be';
